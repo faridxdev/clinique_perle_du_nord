@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static crispy_forms_tags %}
+{% block title %}Nouveau Patient{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <h1 class="text-4xl font-bold text-primary mb-10 text-center">
+        Nouveau Patient
+    </h1>
+
+    <div class="bg-white shadow-xl rounded-box p-8">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 gap-6">
+                <div class="flex gap-4">
+                    <div class="flex-1">{{ form.nom|as_crispy_field }}</div>
+                    <div class="flex-1">{{ form.prenom|as_crispy_field }}</div>
+                </div>
+
+                <div class="flex gap-4">
+                    <div class="flex-1">{{ form.date_naissance|as_crispy_field }}</div>
+                    <div class="flex-1">
+                        <label class="label"><span class="label-text font-bold">Genre</span></label>
+                        <div class="flex gap-6">{{ form.genre }}</div>
+                    </div>
+                </div>
+
+                {{ form.adresse|as_crispy_field }}
+
+                <div class="flex gap-4">
+                    <div class="flex-1">{{ form.telephone|as_crispy_field }}</div>
+                    <div class="flex-1">{{ form.email|as_crispy_field }}</div>
+                </div>
+
+                <div class="flex gap-4">
+                    <div class="flex-1">{{ form.numero_assurance|as_crispy_field }}</div>
+                    <div class="flex-1">{{ form.groupe_sanguin|as_crispy_field }}</div>
+                </div>
+
+                <div>
+                    <label class="label"><span class="label-text font-bold">Photo</span></label>
+                    <input type="file" name="photo_id" accept="image/*" class="file-input file-input-bordered file-input-primary w-full" onchange="previewImage(event)">
+                    <div class="mt-4 flex justify-center">
+                        <img id="preview" src="{% static 'img/upload-placeholder.png' %}" class="w-32 h-32 rounded-full object-cover border-4 border-primary">
+                    </div>
+                </div>
+
+                <div class="text-center mt-8">
+                    <button type="submit" class="btn btn-primary btn-wide">
+                        Enregistrer
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function previewImage(event) {
+    document.getElementById('preview').src = URL.createObjectURL(event.target.files[0]);
+}
+</script>
+{% endblock %}

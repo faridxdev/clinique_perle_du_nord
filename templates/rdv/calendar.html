@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Calendrier RDV{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-4xl font-bold text-primary mb-8">Calendrier des Rendez-vous</h1>
+    <div class="mb-4 flex items-center justify-between">
+        <div></div>
+        {% if user.role == 'ADMIN' or user.role == 'SECRETAIRE' %}
+        <button id="newRdvBtn" class="btn btn-primary">Nouveau Rendez-vous</button>
+        {% endif %}
+    </div>
+    <div id="calendar" class="bg-white shadow-xl rounded-box p-4"></div>
+</div>
+
+<!-- Modal -->
+<dialog id="rdv-modal" class="modal">
+    <div class="modal-box bg-white text-black w-11/12 max-w-2xl">
+        <h3 class="font-bold text-2xl">Nouveau RDV</h3>
+        <form id="rdv-form">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="label"><span class="label-text font-bold">Patient</span></label>
+                    <select name="patient" class="select select-bordered bg-white text-black w-full" required aria-label="Patient">
+                        <option value="" disabled selected>Choisir un patient</option>
+                        {% for p in patients %}
+                        <option value="{{ p.id }}">{{ p.prenom }} {{ p.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="text-sm text-gray-500 mt-1">Sélectionnez le patient concerné par le rendez-vous.</p>
+                </div>
+
+                <div>
+                    <label class="label"><span class="label-text font-bold">Médecin</span></label>
+                    <select name="medecin" class="select select-bordered bg-white text-black w-full" required aria-label="Médecin">
+                        <option value="" disabled selected>Choisir un médecin</option>
+                        {% for m in medecins %}
+                        <option value="{{ m.id }}">Dr. {{ m.user.last_name }} ({{ m.specialite }})</option>
+                        {% endfor %}
+                    </select>
+                    <p class="text-sm text-gray-500 mt-1">Choisissez le médecin responsable du rendez-vous.</p>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <label class="label"><span class="label-text font-bold">Date et heure</span></label>
+                <input type="datetime-local" name="date_heure" class="input input-bordered bg-white text-black w-full" required aria-label="Date et heure">
+                <p class="text-sm text-gray-500 mt-1">Format : jj/mm/aaaa hh:mm — sélectionnez le créneau souhaité.</p>
+            </div>
+
+            <div class="mt-4">
+                <label class="label"><span class="label-text font-bold">Durée (minutes)</span></label>
+                <input type="number" name="duree" value="30" min="15" class="input input-bordered bg-white text-black w-full" aria-label="Durée">
+                <p class="text-sm text-gray-500 mt-1">Durée estimée du rendez-vous (par défaut 30 minutes).</p>
+            </div>
+
+            <div class="mt-4">
+                <label class="label"><span class="label-text font-bold">Motif</span></label>
+                <textarea name="motif" class="textarea textarea-bordered bg-white text-black w-full" placeholder="Motif" required aria-label="Motif"></textarea>
+                <p class="text-sm text-gray-500 mt-1">Indiquez la raison de la consultation.</p>
+            </div>
+
+            <div class="mt-4">
+                <label class="label"><span class="label-text font-bold">Type</span></label>
+                <select name="type_rdv" class="select select-bordered bg-white text-black w-full" aria-label="Type de rendez-vous">
+                    <option value="CONSULTATION">Consultation</option>
+                    <option value="URGENCE">Urgence</option>
+                </select>
+                <p class="text-sm text-gray-500 mt-1">Type de rendez-vous (Consultation normale ou urgence).</p>
+            </div>
+
+            <div class="modal-action mt-6">
+                <button type="submit" class="btn btn-primary">Créer</button>
+                <button type="button" class="btn btn-ghost" onclick="document.getElementById('rdv-modal').close()">Annuler</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<link href="{% static 'vendor/fullcalendar.min.css' %}" rel="stylesheet" />
+<script src="{% static 'vendor/fullcalendar.min.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    const modal = document.getElementById('rdv-modal');
+    const form = document.getElementById('rdv-form');
+    let calendar;
+
+    function initCalendar() {
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            locale: 'fr', // Pour afficher le calendrier en français
+            initialView: 'timeGridWeek',
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+            buttonText: {
+                today:    'Aujourd\'hui',
+                month:    'Mois',
+                week:     'Semaine',
+                day:      'Jour'
+            },
+            selectable: true,
+            select: function(info) {
+                document.querySelector('[name="date_heure"]').value = info.startStr.slice(0,16);
+                modal.showModal();
+            },
+            events: '{% url "rdv_events" %}',
+            eventClick: function(info) {
+                const statut = info.event.extendedProps && info.event.extendedProps.statut;
+                if (statut === 'PLANIFIE') {
+                    if (confirm("Marquer ce rendez-vous comme terminé ? (Annuler pour ouvrir la consultation)")) {
+                        updateRdvStatus(info.event.id, 'TERMINE');
+                        return;
+                    } else {
+                        window.location.href = `/consultation/${info.event.id}/`;
+                        return;
+                    }
+                }
+
+                if (statut === 'TERMINE') {
+                    if (confirm("Ce rendez-vous est marqué comme terminé. Le remettre en 'planifié' ?")) {
+                        updateRdvStatus(info.event.id, 'PLANIFIE');
+                        return;
+                    }
+                }
+
+                alert(`Patient: ${info.event.title}\nMotif: ${info.event.extendedProps.motif}\nStatut: ${info.event.extendedProps.statut}`);
+            },
+            eventDrop: function(info) {
+                // Build URL dynamically because the view requires the RDV pk
+                const url = `/rendez-vous/${info.event.id}/update_ajax/`;
+                fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify({id: info.event.id, date_heure: info.event.start.toISOString()}),
+                    headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'}
+                });
+            }
+        });
+        calendar.render();
+    }
+    initCalendar();
+
+    // Helper to read CSRF token from cookie
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // Exposed function to update status
+    function updateRdvStatus(pk, newStatus) {
+        fetch(`/rendez-vous/${pk}/update_status_ajax/`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrftoken},
+            body: JSON.stringify({statut: newStatus})
+        }).then(r => r.json()).then(res => {
+            if (res.status === 'success') {
+                calendar.refetchEvents();
+            } else {
+                alert('Erreur lors de la mise à jour du statut: ' + (res.message || JSON.stringify(res)));
+            }
+        }).catch(err => alert('Erreur réseau: ' + err));
+    }
+
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        fetch('{% url "rdv_create_ajax" %}', {
+            method: 'POST',
+            body: JSON.stringify(data),
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'}
+        }).then(r => r.json()).then(res => {
+            if (res.status === 'success') {
+                calendar.refetchEvents();
+                modal.close(); // This now works correctly on a <dialog> element
+                form.reset();
+            }
+        });
+    };
+
+    // Wire new RDV button
+    const newBtn = document.getElementById('newRdvBtn');
+    if (newBtn) newBtn.addEventListener('click', () => modal.showModal());
+});
+</script>
+{% endblock %}

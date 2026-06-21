@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard - Clinique Perle du Nord{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Card Patients -->
+        <div class="card card-hover" data-aos="zoom-in">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-600 mb-1">Patients</p>
+                        <p class="text-3xl font-bold text-gray-900 mb-1">{{ patient_count }}</p>
+                        <p class="text-xs text-green-600 flex items-center gap-1">
+                            <i class="fas fa-arrow-up"></i> Total enregistrés
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-users text-2xl text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card RDV Aujourd'hui -->
+        <div class="card card-hover" data-aos="zoom-in" data-aos-delay="100">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-600 mb-1">RDV Aujourd'hui</p>
+                        <p class="text-3xl font-bold text-gray-900 mb-1">{{ rdv_today_count }}</p>
+                        {% if rdv_today_pending_count > 0 %}
+                        <p class="text-xs text-yellow-600 flex items-center gap-1">
+                            <i class="fas fa-clock"></i> {{ rdv_today_pending_count }} à venir
+                        </p>
+                        {% else %}
+                        <p class="text-xs text-green-600 flex items-center gap-1">
+                            <i class="fas fa-check-circle"></i> Aucun à venir
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-calendar-check text-2xl text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Consultations -->
+        <div class="card card-hover" data-aos="zoom-in" data-aos-delay="200">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-600 mb-1">Consultations</p>
+                        <p class="text-3xl font-bold text-gray-900 mb-1">{{ consultations_today_count }}</p>
+                        <p class="text-xs text-blue-600 flex items-center gap-1">
+                            <i class="fas fa-check"></i> Terminés aujourd'hui
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-stethoscope text-2xl text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Urgences -->
+        <div class="card card-hover" data-aos="zoom-in" data-aos-delay="300">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-600 mb-1">Urgences</p>
+                        <p class="text-3xl font-bold text-gray-900 mb-1">{{ urgences_today_count }}</p>
+                        <p class="text-xs text-red-600 flex items-center gap-1">
+                            <i class="fas fa-exclamation-circle"></i> Priorité haute
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-exclamation-triangle text-2xl text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Calendrier FullCalendar -->
+    <div class="card" data-aos="fade-up" data-aos-delay="400">
+        <div class="card-body">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center">
+                        <i class="fas fa-calendar-alt text-white"></i>
+                    </div>
+                    <span>Calendrier des Rendez-vous</span>
+                </h2>
+            </div>
+            <div id="calendar" class="rounded-xl overflow-hidden"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts FullCalendar + Init -->
+<script src="{% static 'vendor/fullcalendar.min.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const calendarEl = document.getElementById('calendar');
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            height: 'auto',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            buttonText: {
+                today: 'Aujourd\'hui',
+                month: 'Mois',
+                week: 'Semaine',
+                day: 'Jour'
+            },
+            locale: 'fr',
+            events: '{% url "rdv_events" %}',
+            eventClick: function(info) {
+                const statut = info.event.extendedProps && info.event.extendedProps.statut;
+                // If planned, offer to mark as finished or open consultation
+                if (statut === 'PLANIFIE') {
+                    if (confirm("Marquer ce rendez-vous comme terminé ? (Annuler pour ouvrir la consultation)")) {
+                        updateRdvStatus(info.event.id, 'TERMINE');
+                        return;
+                    } else {
+                        window.location.href = `/consultation/${info.event.id}/`;
+                        return;
+                    }
+                }
+
+                // If already finished, offer to revert to planned
+                if (statut === 'TERMINE') {
+                    if (confirm("Ce rendez-vous est marqué comme terminé. Le remettre en 'planifié' ?")) {
+                        updateRdvStatus(info.event.id, 'PLANIFIE');
+                        return;
+                    }
+                }
+
+                // Otherwise show basic details
+                alert('Patient: ' + info.event.title + '\nHeure: ' + info.event.start.toLocaleTimeString());
+            }
+        });
+        calendar.render();
+
+        // Helper to read CSRF token from cookie
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        const csrftoken = getCookie('csrftoken');
+
+        // Update RDV status via existing AJAX view
+        function updateRdvStatus(pk, newStatus) {
+            fetch(`/rendez-vous/${pk}/update_status_ajax/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({statut: newStatus})
+            }).then(r => r.json()).then(res => {
+                if (res.status === 'success') {
+                    calendar.refetchEvents();
+                } else {
+                    alert('Erreur lors de la mise à jour du statut: ' + (res.message || JSON.stringify(res)));
+                }
+            }).catch(err => alert('Erreur réseau: ' + err));
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dossier Médical - {{ dossier.patient }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto" data-aos="fade-in">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-file-medical-alt text-white text-xl"></i>
+                </div>
+                <span>Dossier de {{ dossier.patient }}</span>
+            </h1>
+            <div class="text-sm breadcrumbs mt-2 text-gray-600">
+                <ul>
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'dossier_list' %}">Dossiers</a></li>
+                    <li>Détail</li>
+                </ul>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'dossier_list' %}" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i>
+                Retour
+            </a>
+            {% if user.is_staff %}
+            <a href="{% url 'dossier_update' dossier.pk %}" class="btn btn-primary">
+                <i class="fas fa-pencil-alt"></i>
+                Modifier
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column: Medical Info -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Medical Sections -->
+            <div class="card bg-base-100 shadow-lg">
+                <div class="card-body">
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="font-semibold text-lg flex items-center gap-2"><i class="fas fa-allergies text-orange-500"></i>Allergies</h3>
+                            <p class="text-gray-700 mt-2">{{ dossier.allergies|default:"Aucune information."|linebreaksbr }}</p>
+                        </div>
+                        <div class="divider"></div>
+                        <div>
+                            <h3 class="font-semibold text-lg flex items-center gap-2"><i class="fas fa-book-medical text-blue-500"></i>Antécédents</h3>
+                            <p class="text-gray-700 mt-2">{{ dossier.antecedents|default:"Aucune information."|linebreaksbr }}</p>
+                        </div>
+                        <div class="divider"></div>
+                        <div>
+                            <h3 class="font-semibold text-lg flex items-center gap-2"><i class="fas fa-syringe text-teal-500"></i>Vaccins</h3>
+                            <p class="text-gray-700 mt-2">{{ dossier.vaccins|default:"Aucune information."|linebreaksbr }}</p>
+                        </div>
+                        <div class="divider"></div>
+                         <div>
+                            <h3 class="font-semibold text-lg flex items-center gap-2"><i class="fas fa-notes-medical text-purple-500"></i>Notes Générales</h3>
+                            <p class="text-gray-700 mt-2">{{ dossier.notes|default:"Aucune note."|linebreaksbr }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consultation History -->
+            <div class="card bg-base-100 shadow-lg">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Historique des Consultations</h2>
+                    <div class="space-y-4">
+                        {% for consultation in consultations %}
+                            <div class="border-l-4 pl-4 {% if forloop.first %}border-primary{% else %}border-gray-200{% endif %}">
+                                <p class="font-semibold">{{ consultation.rendez_vous.date_heure|date:"d F Y, H:i" }}</p>
+                                <p class="text-sm text-gray-500">avec Dr. {{ consultation.rendez_vous.medecin.user.get_full_name }}</p>
+                                <p class="mt-2"><strong>Symptômes:</strong> {{ consultation.symptomes }}</p>
+                                <p><strong>Diagnostic:</strong> {{ consultation.diagnostic }}</p>
+                                {% if consultation.prescription %}
+                                <p><strong>Prescription:</strong> {{ consultation.prescription }}</p>
+                                {% endif %}
+                                {% if consultation.pieces_jointes %}
+                                <a href="{{ c.consultation.pieces_jointes.url }}" class="btn btn-sm btn-outline mt-2">
+                                    <i class="fas fa-paperclip mr-2"></i>Pièce Jointe
+                                </a>
+                                {% endif %}
+                            </div>
+                        {% empty %}
+                            <p class="text-gray-500">Aucune consultation enregistrée pour ce patient.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Patient Summary -->
+        <div class="space-y-6">
+            <div class="card bg-base-100 shadow-lg">
+                <div class="card-body items-center text-center">
+                    <div class="avatar mb-4">
+                        <div class="w-24 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
+                            <img src="{% if dossier.patient.photo_id %}{{ dossier.patient.photo_id.url }}{% else %}{% static 'img/avatar.png' %}{% endif %}" />
+                        </div>
+                    </div>
+                    <h2 class="card-title">{{ dossier.patient }}</h2>
+                    <a href="{% url 'patient_detail' dossier.patient.pk %}" class="link link-primary">Voir profil complet</a>
+                    <div class="grid grid-cols-2 gap-4 mt-4 w-full">
+                        <div class="text-center">
+                            <p class="font-bold text-lg">{{ dossier.patient.groupe_sanguin|default:"N/A" }}</p>
+                            <p class="text-sm text-gray-500">Gr. Sanguin</p>
+                        </div>
+                         <div class="text-center">
+                            <p class="font-bold text-lg">{{ dossier.patient.get_genre_display }}</p>
+                            <p class="text-sm text-gray-500">Genre</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             <div class="card bg-base-100 shadow-lg">
+                <div class="card-body">
+                     <h3 class="card-title mb-4">Actions Rapides</h3>
+                     <a href="#" class="btn btn-primary w-full">
+                        <i class="fas fa-plus"></i> Nouvelle Consultation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

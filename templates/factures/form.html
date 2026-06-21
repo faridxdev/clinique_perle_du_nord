@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if form.instance.pk %}Modifier{% else %}Créer{% endif %} une Facture{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto" data-aos="fade-in">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-file-invoice-dollar text-white text-xl"></i>
+                </div>
+                <span>{% if form.instance.pk %}Modifier la Facture #{{ form.instance.pk }}{% else %}Créer une Facture{% endif %}</span>
+            </h1>
+            <div class="text-sm breadcrumbs mt-2 text-gray-600">
+                <ul>
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'facture_list' %}">Factures</a></li>
+                    <li>{% if form.instance.pk %}Modification{% else %}Création{% endif %}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card bg-base-100 shadow-lg">
+        <div class="card-body p-8">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                <div class="space-y-6">
+                    {{ form|crispy }}
+                </div>
+                
+                <!-- Actions -->
+                <div class="flex items-center justify-end gap-4 mt-8 pt-4 border-t">
+                    <a href="{% url 'facture_list' %}" class="btn btn-ghost">Annuler</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr" class="scroll-smooth" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Clinique Perle du Nord{% endblock %}</title>
+    
+    <!-- Local vendor assets (run tools/fetch_vendors.ps1 to populate static/vendor) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="{% static 'vendor/daisyui.full.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome.all.min.css' %}">
+    <link href="{% static 'vendor/aos.css' %}" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{% static 'css/global_scale.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="{% if request.path == '/login/' %}login-page{% else %}bg-gray-50 text-gray-800{% endif %}">
+    <!-- Navbar -->
+    {% if request.path != '/login/' %}
+    <div class="navbar sticky top-0 z-50">
+        <div class="flex-1">
+            <a href="{% url 'dashboard' %}" class="brand-logo px-4 py-2 no-underline">
+                <span class="brand-icon"><i class="fas fa-heartbeat"></i></span>
+                <span class="brand-text">Perle du Nord</span>
+            </a>
+        </div>
+        <div class="flex-none gap-4">
+            <div class="dropdown dropdown-end">
+                <label tabindex="0" class="btn btn-ghost avatar cursor-pointer">
+                    <div class="w-10 h-10 rounded-full ring-2 ring-primary ring-offset-2 ring-offset-white overflow-hidden">
+                        <img src="{% if user.photo %}{{ user.photo.url }}{% else %}{% static 'img/avatar.png' %}{% endif %}" alt="Profil" class="w-full h-full object-cover" />
+                    </div>
+                    <span class="ml-2 text-sm font-medium text-gray-700 hidden md:inline">{{ user.get_full_name|default:user.username }}</span>
+                </label>
+                <ul tabindex="0" class="menu dropdown-content bg-white w-52 mt-2">
+                    <li><a href="{% url 'profile' %}"><i class="fas fa-user"></i> Profil</a></li>
+                    <li>
+                        <form method="post" action="{% url 'logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center gap-2">
+                                <i class="fas fa-sign-out-alt"></i> <span>Déconnexion</span>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Hero -->
+    {% if request.path == '/' or 'dashboard' in request.path %}
+    <div class="gradient-hero py-16 md:py-20 text-white relative overflow-hidden">
+        <div class="container mx-auto px-6 text-center relative z-10">
+            <div class="flex items-center justify-center mb-4" data-aos="fade-down">
+                <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mr-4">
+                    <i class="fas fa-heartbeat text-3xl md:text-4xl"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold">Bienvenue, {{ user.get_full_name|default:user.username }}</h1>
+            </div>
+            <p class="text-lg md:text-xl opacity-95 max-w-2xl mx-auto" data-aos="fade-up" data-aos-delay="200">
+                Système de gestion médicale - Clinique Perle du Nord
+            </p>
+            <div class="mt-6 flex items-center justify-center gap-4 text-sm md:text-base opacity-90" data-aos="fade-up" data-aos-delay="300">
+                <span class="flex items-center gap-2"><i class="fas fa-shield-alt"></i> Sécurisé</span>
+                <span class="flex items-center gap-2"><i class="fas fa-clock"></i> En temps réel</span>
+                <span class="flex items-center gap-2"><i class="fas fa-user-md"></i> Professionnel</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Layout -->
+    {% if request.path != '/login/' %}
+    <div class="flex">
+        <!-- Sidebar dynamique (conforme cahier des charges 5.1-5.7) -->
+        <div class="w-64 min-h-screen">
+            {% url 'patient_list' as patient_list_url %}
+            {% url 'rdv_calendar' as rdv_calendar_url %}
+            {% url 'rdv_list' as rdv_list_url %}
+            {% url 'dossier_list' as dossier_list_url %}
+            {% url 'facture_list' as facture_list_url %}
+            {% url 'notifications' as notifications_url %}
+            {% url 'message_user_list' as messages_url %}
+            {% url 'admin:index' as admin_url %}
+
+            <div class="p-4 border-b border-gray-200">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Menu Principal</h3>
+            </div>
+            <ul class="menu p-4">
+                {% if user.role == 'ADMIN' or user.role == 'SECRETAIRE' %}
+                <li data-aos="fade-right"><a href="{{ patient_list_url }}" class="{% if request.path == patient_list_url %}active{% endif %}"><i class="fas fa-users"></i> <span>Patients</span></a></li>
+                {% endif %}
+
+                <li data-aos="fade-right" data-aos-delay="100">
+                    <a href="{{ rdv_calendar_url }}" class="{% if request.path == rdv_calendar_url %}active{% endif %}"><i class="fas fa-calendar-alt"></i> <span>Calendrier RDV</span></a>
+                </li>
+
+                <li data-aos="fade-right" data-aos-delay="150">
+                    <a href="{{ rdv_list_url }}" class="{% if request.path == rdv_list_url %}active{% endif %}"><i class="fas fa-list-alt"></i> <span>Liste des RDV</span></a>
+                </li>
+
+                {% if user.role == 'MEDECIN' or user.role == 'INFIRMIER' or user.role == 'ADMIN'%}
+                <li data-aos="fade-right" data-aos-delay="200">
+                    <a href="{{ dossier_list_url }}" class="{% if request.path == dossier_list_url %}active{% endif %}"><i class="fas fa-file-medical"></i> <span>Dossiers Médicaux</span></a>
+                </li>
+                {% endif %}
+
+                {% if user.role == 'ADMIN' or user.role == 'SECRETAIRE' %}
+                <li data-aos="fade-right" data-aos-delay="300">
+                    <a href="{{ facture_list_url }}" class="{% if request.path == facture_list_url %}active{% endif %}"><i class="fas fa-file-invoice-dollar"></i> <span>Facturation</span></a>
+                </li>
+                {% endif %}
+            </ul>
+            
+            <div class="p-4 border-t border-gray-200 mt-4">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Communication</h3>
+            </div>
+            <ul class="menu p-4">
+                <li data-aos="fade-right" data-aos-delay="400">
+                    <a href="{{ notifications_url }}" class="{% if request.path == notifications_url %}active{% endif %}">
+                        <i class="fas fa-bell"></i> <span>Notifications</span>
+                        {% if unread_notifications_count > 0 %}
+                            <span id="notif-badge" class="badge badge-error badge-sm ml-auto">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+
+                <li data-aos="fade-right" data-aos-delay="450">
+                    <a href="{{ messages_url }}" class="{% if request.path == messages_url %}active{% endif %}">
+                        <i class="fas fa-envelope"></i> <span>Messagerie</span>
+                        {% if unread_messages_count > 0 %}
+                            <span class="badge badge-info badge-sm ml-auto">{{ unread_messages_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            </ul>
+            
+            {% if user.role == 'ADMIN' %}
+            <div class="p-4 border-t border-gray-200 mt-4">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Administration</h3>
+            </div>
+            <ul class="menu p-4">
+                <li data-aos="fade-right" data-aos-delay="500">
+                    <a href="{{ admin_url }}" class="{% if request.path == admin_url %}active{% endif %}"><i class="fas fa-cog"></i> <span>Administration</span></a>
+                </li>
+            </ul>
+            {% endif %}
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 p-6 md:p-8 bg-gray-50 min-h-screen">
+            {# Messages (Django messages framework) - show alerts to user #}
+            {% if messages %}
+            <div class="max-w-7xl mx-auto mb-4">
+                {% for msg in messages %}
+                    {% if 'success' in msg.tags %}
+                        <div class="alert alert-success mb-2">{{ msg }}</div>
+                    {% elif 'error' in msg.tags or 'danger' in msg.tags %}
+                        <div class="alert alert-error mb-2">{{ msg }}</div>
+                    {% elif 'warning' in msg.tags %}
+                        <div class="alert alert-warning mb-2">{{ msg }}</div>
+                    {% else %}
+                        <div class="alert alert-info mb-2">{{ msg }}</div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="{% static 'vendor/aos.js' %}"></script>
+    <script>
+        AOS.init({ duration: 800, once: true, offset: 50 });
+    </script>
+    <link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+    <script src="{% static 'js/notifications.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

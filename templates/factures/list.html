@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Factures - Clinique Perle du Nord{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8" data-aos="fade-down">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-file-invoice-dollar text-white text-xl"></i>
+                </div>
+                <span>Gestion des Factures</span>
+            </h1>
+            <p class="text-gray-600 mt-2">Suivi des factures et paiements</p>
+        </div>
+        <a href="{% url 'facture_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i>
+            <span>Créer une Facture</span>
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="card" data-aos="zoom-in">
+            <div class="card-body p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">Total Factures</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ factures|length }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center">
+                        <i class="fas fa-file-invoice text-purple-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" data-aos="zoom-in" data-aos-delay="100">
+            <div class="card-body p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">Payées</p>
+                        <p class="text-2xl font-bold text-green-600">{{ paid_count }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" data-aos="zoom-in" data-aos-delay="200">
+            <div class="card-body p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">Impayées</p>
+                        <p class="text-2xl font-bold text-yellow-600">{{ unpaid_count }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-yellow-100 flex items-center justify-center">
+                        <i class="fas fa-exclamation-circle text-yellow-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" data-aos="zoom-in" data-aos-delay="300">
+            <div class="card-body p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">Montant Total</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_amount }} FCFA</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
+                        <i class="fas fa-money-bill-wave text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card" data-aos="fade-up">
+        <div class="card-body p-0">
+            <div class="overflow-x-auto">
+                <table class="table w-full">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Patient</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Montant</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Statut</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Date d'émission</th>
+                            <th class="px-6 py-4 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for facture in factures %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                {% if facture.patient %}
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-600 flex items-center justify-center">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-900">{{ facture.patient }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-gray-400">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-money-bill-wave text-green-600"></i>
+                                    <span class="font-bold text-gray-900">{{ facture.montant }} FCFA</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4" id="facture-status-cell-{{ facture.pk }}">
+                                {% if facture.statut_paiement == 'PAYEE' %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle"></i> Payée
+                                    </span>
+                                {% elif facture.statut_paiement == 'IMPAYEE' %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-exclamation-circle"></i> Impayée
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-calendar text-gray-400"></i>
+                                    <span class="text-gray-700">{{ facture.date_emission|date:"d/m/Y" }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-center gap-2">
+                                    {% if user.is_staff %}
+                                    <a href="#" class="btn btn-ghost btn-sm toggle-status-btn" data-pk="{{ facture.pk }}" title="Changer le statut">
+                                        <i class="fas fa-exchange-alt text-green-600"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'facture_detail' facture.pk %}" class="btn btn-ghost btn-sm" title="Voir">
+                                        <i class="fas fa-eye text-blue-600"></i>
+                                    </a>
+                                    <a href="{% url 'facture_update' facture.pk %}" class="btn btn-ghost btn-sm" title="Modifier">
+                                        <i class="fas fa-pencil-alt text-yellow-600"></i>
+                                    </a>
+                                    <a href="{% url 'facture_delete' facture.pk %}" class="btn btn-ghost btn-sm" title="Supprimer">
+                                        <i class="fas fa-trash text-red-600"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-16 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+                                        <i class="fas fa-file-invoice-dollar text-gray-400 text-2xl"></i>
+                                    </div>
+                                    <p class="text-gray-500 font-medium">Aucune facture trouvée</p>
+                                    <a href="{% url 'facture_create' %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-plus"></i> Créer la première facture
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+const csrftoken = getCookie('csrftoken');
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.toggle-status-btn').forEach(el => {
+    el.addEventListener('click', function(e){
+      e.preventDefault();
+      const pk = this.dataset.pk;
+      fetch(`/facture/${pk}/update_status_ajax/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+        }
+      }).then(r => r.json()).then(res => {
+        if(res.status === 'success'){
+          if(window.showToast){ window.showToast('Statut de la facture mis à jour', 'success'); }
+          
+          const statusCell = document.getElementById(`facture-status-cell-${pk}`);
+          if (statusCell) {
+              let newBadge = '';
+              if (res.newState === 'PAYEE') {
+                  newBadge = `
+                      <span class="badge badge-success">
+                          <i class="fas fa-check-circle"></i> ${res.newStateDisplay}
+                      </span>`;
+              } else { // IMPAYEE
+                  newBadge = `
+                      <span class="badge badge-warning">
+                          <i class="fas fa-exclamation-circle"></i> ${res.newStateDisplay}
+                      </span>`;
+              }
+              statusCell.innerHTML = newBadge;
+          }
+        } else {
+          alert('Erreur: ' + (res.message || 'Une erreur est survenue.'));
+        }
+      }).catch(err => alert('Erreur réseau: ' + err));
+    });
+  });
+});
+</script>
+{% endblock %}

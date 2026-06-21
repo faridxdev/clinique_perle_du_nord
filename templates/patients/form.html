@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static crispy_forms_tags %}
+{% block title %}{% if patient %}Modifier Patient{% else %}Nouveau Patient{% endif %} - Clinique Perle du Nord{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8" data-aos="fade-down">
+        <div class="flex items-center gap-4 mb-4">
+            <a href="{% if patient %}{% url 'patient_detail' patient.pk %}{% else %}{% url 'patient_list' %}{% endif %}" class="btn btn-ghost btn-sm">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-{% if patient %}edit{% else %}user-plus{% endif %} text-white text-xl"></i>
+                    </div>
+                    <span>{% if patient %}Modifier Patient{% else %}Nouveau Patient{% endif %}</span>
+                </h1>
+                <p class="text-gray-600 mt-1">{% if patient %}Modifiez les informations du patient{% else %}Enregistrez un nouveau patient dans le système{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" data-aos="fade-up">
+        <div class="card-body p-8">
+            <form method="post" enctype="multipart/form-data" id="patient-form">
+                {% csrf_token %}
+
+                <!-- Photo Section -->
+                <div class="mb-8 pb-8 border-b border-gray-200">
+                    <label class="block text-sm font-semibold text-gray-700 mb-4">Photo du Patient</label>
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="relative">
+                            <div class="w-32 h-32 rounded-full ring-4 ring-gray-200 overflow-hidden">
+                                {% if patient and patient.photo_id %}
+                                    <img id="preview" src="{{ patient.photo_id.url }}" alt="Photo" class="w-full h-full object-cover">
+                                {% else %}
+                                    <img id="preview" src="{% static 'img/patient-avatar.png' %}" alt="Photo" class="w-full h-full object-cover">
+                                {% endif %}
+                            </div>
+                            <label for="photo-input" class="absolute bottom-0 right-0 w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-blue-700 transition">
+                                <i class="fas fa-camera text-white"></i>
+                            </label>
+                            <input type="file" id="photo-input" name="photo_id" accept="image/*" class="hidden" onchange="previewImage(event)">
+                        </div>
+                        <p class="text-sm text-gray-500 text-center">Cliquez sur l'icône pour changer la photo</p>
+                    </div>
+                </div>
+
+                <!-- Form Fields -->
+                <div class="space-y-6">
+                    <!-- Nom et Prénom -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-control">
+                            {{ form.nom|as_crispy_field }}
+                        </div>
+                        <div class="form-control">
+                            {{ form.prenom|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Date de naissance et Genre -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-control">
+                            {{ form.date_naissance|as_crispy_field }}
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Genre</span>
+                            </label>
+                            <div class="flex gap-4 mt-2">
+                                {% for choice in form.genre %}
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        {{ choice.tag }}
+                                        <span>{{ choice.choice_label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Adresse -->
+                    <div class="form-control">
+                        {{ form.adresse|as_crispy_field }}
+                    </div>
+
+                    <!-- Téléphone et Email -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-control">
+                            {{ form.telephone|as_crispy_field }}
+                        </div>
+                        <div class="form-control">
+                            {{ form.email|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Assurance et Groupe sanguin -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-control">
+                            {{ form.numero_assurance|as_crispy_field }}
+                        </div>
+                        <div class="form-control">
+                            {{ form.groupe_sanguin|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-gray-200">
+                    <a href="{% if patient %}{% url 'patient_detail' patient.pk %}{% else %}{% url 'patient_list' %}{% endif %}" class="btn btn-ghost">
+                        <i class="fas fa-times"></i>
+                        <span>Annuler</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        <span>Enregistrer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('preview').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+</script>
+{% endblock %}

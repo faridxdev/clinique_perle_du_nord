@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Consultation - {{ rdv.patient }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-4xl font-bold text-primary mb-6">
+        Consultation - {{ rdv.patient.prenom }} {{ rdv.patient.nom }}
+    </h1>
+    <div class="bg-white shadow-xl rounded-box p-8">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="grid gap-6">
+                {{ form.symptomes|as_crispy_field }}
+                {{ form.diagnostic|as_crispy_field }}
+                {{ form.prescription|as_crispy_field }}
+                {{ form.pieces_jointes|as_crispy_field }}
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">Terminer la consultation</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

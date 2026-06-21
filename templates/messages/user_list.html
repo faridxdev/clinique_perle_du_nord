@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Messagerie - Choisir un utilisateur{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Démarrer une conversation</h1>
+
+    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+        <div class="p-4">
+            <h2 class="text-xl font-semibold text-gray-700">Sélectionner un utilisateur</h2>
+        </div>
+        <ul class="divide-y divide-gray-200">
+            {% for user in users_with_counts %}
+            <li class="p-4 hover:bg-gray-50">
+                <a href="{% url 'chat_room' user.id %}" class="flex items-center space-x-4">
+                    <img class="h-10 w-10 rounded-full object-cover" 
+                         src="{% if user.photo %}{{ user.photo.url }}{% else %}/media/profiles/default.png{% endif %}" 
+                         alt="Photo de {{ user.username }}">
+                    <div class="flex-grow flex justify-between items-center">
+                        <span class="font-medium text-gray-900">({{ user.get_role_display }}) . {{ user.username }}</span>
+                        {% if user.unread_count > 0 %}
+                            <span class="bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
+                                {{ user.unread_count }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </a>
+            </li>
+            {% empty %}
+            <li class="p-4 text-center text-gray-500">Aucun utilisateur trouvé.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

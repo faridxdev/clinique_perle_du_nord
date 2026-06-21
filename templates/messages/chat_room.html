@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Conversation avec {{ other_user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6 h-[calc(100vh-100px)] flex flex-col">
+    <div class="flex items-center mb-4">
+        <a href="{% url 'message_user_list' %}" class="text-blue-600 hover:text-blue-800">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </a>
+        <h1 class="text-2xl font-bold text-gray-800 ml-2">
+            Conversation avec {{ other_user.get_full_name }}
+        </h1>
+    </div>
+
+    <!-- Chat messages container -->
+    <div id="chat-log" class="flex-grow bg-gray-100 p-4 rounded-lg overflow-y-auto mb-4 border">
+        {% for message in messages %}
+            <div class="chat-message mb-4 {% if message.expediteur == request.user %}flex justify-end{% else %}flex justify-start{% endif %}">
+                <div class="flex items-end">
+                    {% if message.expediteur != request.user %}
+                    <img src="{% if message.expediteur.photo %}{{ message.expediteur.photo.url }}{% else %}/media/profiles/default.png{% endif %}" 
+                         alt="Photo de {{ message.expediteur.username }}"
+                         class="w-8 h-8 rounded-full mr-3 object-cover">
+                    {% endif %}
+                    <div class="{% if message.expediteur == request.user %}bg-blue-500 text-white{% else %}bg-white text-gray-800{% endif %} rounded-lg px-4 py-2 max-w-sm md:max-w-md">
+                        <p class="text-sm">{{ message.contenu }}</p>
+                        <div class="text-xs {% if message.expediteur == request.user %}text-blue-200{% else %}text-gray-400{% endif %} mt-1 text-right">
+                            {{ message.date_envoi|date:"d/m/y H:i" }}
+                        </div>
+                    </div>
+                    {% if message.expediteur == request.user %}
+                    <img src="{% if request.user.photo %}{{ request.user.photo.url }}{% else %}/media/profiles/default.png{% endif %}" 
+                         alt="Photo de {{ request.user.username }}"
+                         class="w-8 h-8 rounded-full ml-3 object-cover">
+                    {% endif %}
+                    {% if message.expediteur == request.user %}
+                        <button data-message-id="{{ message.pk }}" class="btn btn-xs btn-ghost text-red-500 ml-2 delete-message-btn" title="Supprimer">✖</button>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Message input form -->
+    <form id="chat-form" action="javascript:void(0);" class="flex items-center">
+        {% csrf_token %}
+        <input type="hidden" name="destinataire" value="{{ other_user.id }}">
+        <input id="chat-message-input" type="text" name="contenu" class="flex-grow p-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Écrivez votre message..." autocomplete="off">
+        <button id="chat-message-submit" type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            Envoyer
+        </button>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatLog = document.getElementById('chat-log');
+    chatLog.scrollTop = chatLog.scrollHeight; // Scroll to bottom on page load
+
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('chat-message-input');
+    const submitButton = document.getElementById('chat-message-submit');
+
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        const formData = new FormData(chatForm);
+
+        fetch("{% url 'send_message_ajax' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                messageInput.value = ''; // Clear input
+                
+                // Append new message to chat log
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('chat-message', 'mb-4', 'flex', 'justify-end');
+                messageElement.innerHTML = `
+                    <div class="flex items-end">
+                        <div class="bg-blue-500 text-white rounded-lg px-4 py-2 max-w-sm md:max-w-md">
+                            <p class="text-sm">${data.message.contenu}</p>
+                            <div class="text-xs text-blue-200 mt-1 text-right">
+                                ${new Date(data.message.date_envoi).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                            </div>
+                        </div>
+                        <img src="{% if request.user.photo %}{{ request.user.photo.url }}{% else %}/media/profiles/default.png{% endif %}" 
+                             alt="Photo de {{ request.user.username }}"
+                             class="w-8 h-8 rounded-full ml-3 object-cover">
+                    </div>
+                `;
+                chatLog.appendChild(messageElement);
+                chatLog.scrollTop = chatLog.scrollHeight; // Scroll to new message
+            } else {
+                console.error('Error sending message:', data.error);
+                alert('Erreur lors de l\'envoi du message.');
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            alert('Une erreur réseau est survenue.');
+        });
+    });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.delete-message-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const messageId = this.dataset.messageId;
+            if (!confirm('Supprimer ce message ?')) return;
+            fetch(`/messages/${messageId}/delete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]').value
+                }
+            }).then(r => r.json()).then(data => {
+                if (data.status === 'ok') {
+                    // remove message element
+                    this.closest('.chat-message').remove();
+                } else {
+                    alert('Erreur: ' + (data.error || 'Impossible de supprimer'));
+                }
+            }).catch(err => {
+                console.error(err);
+                alert('Erreur réseau');
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

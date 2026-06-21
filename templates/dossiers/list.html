@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dossiers Médicaux - Clinique Perle du Nord{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8" data-aos="fade-down">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-file-medical text-white text-xl"></i>
+                </div>
+                <span>Dossiers Médicaux</span>
+            </h1>
+            <p class="text-gray-600 mt-2">Gestion des dossiers médicaux des patients</p>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="card" data-aos="zoom-in">
+            <div class="card-body p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">Total Dossiers</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_dossiers }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
+                        <i class="fas fa-folder text-green-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" data-aos="zoom-in" data-aos-delay="100">
+            <div class="card-body p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">Avec Allergies</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ dossiers_with_allergies }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-red-100 flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-red-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" data-aos="zoom-in" data-aos-delay="200">
+            <div class="card-body p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">Consultations (30j)</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ consultations_last_30d }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
+                        <i class="fas fa-stethoscope text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card" data-aos="fade-up">
+        <div class="card-body p-0">
+            <div class="overflow-x-auto">
+                <table class="table w-full">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Patient</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Allergies</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Dernière consultation</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Mis à jour</th>
+                            <th class="px-6 py-4 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for d in dossiers %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+                                        <i class="fas fa-user text-white"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-900">{{ d.patient.prenom }} {{ d.patient.nom }}</div>
+                                        <div class="text-sm text-gray-500">{{ d.patient.get_genre_display }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if d.allergies %}
+                                    <span class="badge badge-error">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        {{ d.allergies|truncatewords:5 }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-gray-400">Aucune</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if d.derniere_consultation %}
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-calendar text-gray-400"></i>
+                                        <span class="text-gray-700">{{ d.derniere_consultation|date:"d/m/Y" }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-gray-400">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-clock text-gray-400"></i>
+                                    <span class="text-sm text-gray-600">{{ d.updated_at|date:"d/m/Y H:i" }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-center gap-2">
+                                    <a href="{% url 'dossier_detail' d.pk %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-folder-open"></i>
+                                        <span>Ouvrir</span>
+                                    </a>
+                                    {% if user.is_staff %}
+                                        <a href="{% url 'dossier_update' d.pk %}" class="btn btn-ghost btn-sm" title="Modifier">
+                                            <i class="fas fa-pencil-alt text-yellow-600"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-16 text-center">
+                                <div class="flex flex-col items-center gap-3">
+                                    <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+                                        <i class="fas fa-file-medical text-gray-400 text-2xl"></i>
+                                    </div>
+                                    <p class="text-gray-500 font-medium">Aucun dossier médical enregistré</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

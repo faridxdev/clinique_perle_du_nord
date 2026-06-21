@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static crispy_forms_tags %}
+{% block title %}{% if rdv %}Modifier Rendez‑vous{% else %}Nouveau Rendez‑vous{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-bold text-primary mb-8 text-center">{% if rdv %}Modifier Rendez‑vous{% else %}Nouveau Rendez‑vous{% endif %}</h1>
+
+    <div class="bg-white shadow-xl rounded-box p-6">
+        <form method="post">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 gap-4">
+                <div>{{ form.patient|as_crispy_field }}</div>
+                <div>{{ form.medecin|as_crispy_field }}</div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>{{ form.date_heure|as_crispy_field }}</div>
+                    <div>{{ form.duree|as_crispy_field }}</div>
+                </div>
+
+                <div>{{ form.motif|as_crispy_field }}</div>
+                <div>{{ form.type_rdv|as_crispy_field }}</div>
+
+                <div class="text-center mt-6">
+                    <button type="submit" class="btn btn-primary btn-wide">Enregistrer</button>
+                    <a href="{% url 'rdv_list' %}" class="btn btn-ghost ml-2">Annuler</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

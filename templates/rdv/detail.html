@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Détail Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="card bg-white shadow-xl p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-2xl font-bold">Rendez-vous — {{ rdv.patient.prenom }} {{ rdv.patient.nom }}</h1>
+            <div class="flex gap-2">
+                <a href="{% url 'rdv_list' %}" class="btn btn-outline">Retour</a>
+                {% if user.is_staff or user.role == 'SECRETAIRE' or user.role == 'MEDECIN' %}
+                    <a href="{% url 'rdv_update' rdv.pk %}" class="btn btn-ghost btn-sm" title="Modifier">
+                        <i class="fas fa-pencil-alt text-yellow-500"></i>
+                    </a>
+                    <a href="{% url 'rdv_delete' rdv.pk %}" class="btn btn-ghost btn-sm" title="Supprimer">
+                        <i class="fas fa-trash text-red-500"></i>
+                    </a>
+                    <button id="rdv-toggle-detail" class="btn btn-ghost btn-sm" data-pk="{{ rdv.pk }}" data-current-status="{{ rdv.statut }}" title="Changer le statut">
+                        {% if rdv.statut == 'PLANIFIE' %}
+                        <i class="fas fa-check text-green-500"></i>
+                        {% else %}
+                        <i class="fas fa-undo text-yellow-500"></i>
+                        {% endif %}
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <p><strong>Date / Heure:</strong> {{ rdv.date_heure|date:"d/m/Y H:i" }}</p>
+            <p><strong>Durée:</strong> {{ rdv.duree }} minutes</p>
+            <p><strong>Médecin:</strong> Dr. {{ rdv.medecin.user.get_full_name }}</p>
+            <p><strong>Type:</strong> {{ rdv.get_type_rdv_display }}</p>
+            <p id="rdv-status-line"><strong>Statut:</strong> <span id="rdv-status-badge">{{ rdv.get_statut_display }}</span></p>
+            <p class="col-span-2"><strong>Motif:</strong> {{ rdv.motif }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+const csrftoken = getCookie('csrftoken');
+
+document.addEventListener('DOMContentLoaded', function() {
+    const btn = document.getElementById('rdv-toggle-detail');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+        const pk = this.dataset.pk;
+        const current = this.dataset.currentStatus;
+        const newStatus = current === 'PLANIFIE' ? 'TERMINE' : 'PLANIFIE';
+
+        fetch(`/rendez-vous/${pk}/update_status_ajax/`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrftoken},
+            body: JSON.stringify({statut: newStatus})
+        }).then(r => r.json()).then(res => {
+            if (res.status === 'success') {
+                // update badge text
+                const statusBadge = document.getElementById('rdv-status-badge');
+                if (statusBadge) statusBadge.textContent = newStatus === 'TERMINE' ? 'Terminé' : 'Planifié';
+                // swap icon
+                const icon = this.querySelector('i');
+                if (icon) {
+                    icon.className = newStatus === 'TERMINE' ? 'fas fa-undo text-yellow-500' : 'fas fa-check text-green-500';
+                }
+                this.dataset.currentStatus = newStatus;
+            } else {
+                alert('Erreur: ' + (res.message || JSON.stringify(res)));
+            }
+        }).catch(err => alert('Erreur réseau: ' + err));
+    });
+});
+</script>
+{% endblock %}
+

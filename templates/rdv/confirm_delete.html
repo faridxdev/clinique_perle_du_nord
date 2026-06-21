@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold text-red-600">Supprimer le rendez-vous</h1>
+    <p class="mt-3">Voulez-vous vraiment supprimer le rendez-vous pour <strong>{{ rdv.patient.prenom }} {{ rdv.patient.nom }}</strong> prévu le <strong>{{ rdv.date_heure|date:"d/m/Y H:i" }}</strong> ?</p>
+
+    <form method="post" class="mt-6">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-error">Confirmer la suppression</button>
+        <a href="{% url 'rdv_detail' rdv.pk %}" class="btn btn-outline ml-2">Annuler</a>
+    </form>
+</div>
+{% endblock %}

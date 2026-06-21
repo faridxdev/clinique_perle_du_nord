@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Détail de la Facture - {{ facture.patient }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto" data-aos="fade-in">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-file-invoice-dollar text-white text-xl"></i>
+                </div>
+                <span>Facture #{{ facture.id }}</span>
+            </h1>
+            <div class="text-sm breadcrumbs mt-2 text-gray-600">
+                <ul>
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'facture_list' %}">Factures</a></li>
+                    <li>Détail</li>
+                </ul>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'facture_list' %}" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i>
+                Retour
+            </a>
+            <a href="{% url 'facture_update' facture.pk %}" class="btn btn-primary">
+                <i class="fas fa-pencil-alt"></i>
+                Modifier
+            </a>
+        </div>
+    </div>
+
+    <!-- Invoice Details Card -->
+    <div class="card bg-base-100 shadow-lg">
+        <div class="card-body p-8">
+            <!-- Card Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-6">
+                <div>
+                    <h2 class="card-title text-2xl font-bold">
+                        Facture pour : 
+                        {% if facture.patient %}
+                            <a href="{% url 'patient_detail' facture.patient.pk %}" class="link link-primary">{{ facture.patient }}</a>
+                        {% else %}
+                            <span class="text-gray-500">Patient non spécifié</span>
+                        {% endif %}
+                    </h2>
+                    <p class="text-gray-500">Émise le {{ facture.date_emission|date:"d F Y" }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-semibold">Statut :</span>
+                    {% if facture.statut_paiement == 'PAYEE' %}
+                        <span class="badge badge-success badge-lg">
+                            <i class="fas fa-check-circle mr-2"></i> Payée
+                        </span>
+                    {% else %}
+                        <span class="badge badge-warning badge-lg">
+                            <i class="fas fa-exclamation-circle mr-2"></i> Impayée
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <!-- Left Column -->
+                <div class="space-y-4">
+                    <div class="flex flex-col">
+                        <span class="text-sm font-semibold text-gray-500">Montant Total</span>
+                        <p class="text-2xl font-bold text-primary">{{ facture.montant }} FCFA</p>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-sm font-semibold text-gray-500">Date de paiement</span>
+                        <p class="text-gray-800">{{ facture.date_paiement|date:"d F Y"|default:"-" }}</p>
+                    </div>
+                </div>
+                <!-- Right Column (Patient Info) -->
+                <div class="space-y-4 bg-gray-50 p-4 rounded-lg">
+                    {% if facture.patient %}
+                        <h3 class="font-bold text-lg">Informations du Patient</h3>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-semibold text-gray-500">Adresse</span>
+                            <p class="text-gray-800">{{ facture.patient.adresse }}</p>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-semibold text-gray-500">Téléphone</span>
+                            <p class="text-gray-800">{{ facture.patient.telephone }}</p>
+                        </div>
+                         <div class="flex flex-col">
+                            <span class="text-sm font-semibold text-gray-500">Email</span>
+                            <p class="text-gray-800">{{ facture.patient.email|default:"Non fourni" }}</p>
+                        </div>
+                    {% else %}
+                        <div class="flex items-center justify-center h-full">
+                            <p class="text-gray-500">Aucune information patient liée.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Notes/Footer -->
+            <div class="mt-8 border-t pt-4">
+                <p class="text-sm text-gray-500">Merci de votre confiance.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

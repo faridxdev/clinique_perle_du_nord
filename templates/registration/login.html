@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Clinique Perle du Nord</title>
+    
+    <!-- Local vendor assets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="{% static 'vendor/daisyui.full.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome.all.min.css' %}">
+    <link href="{% static 'vendor/aos.css' %}" rel="stylesheet">
+    
+    <style>
+        :root { --primary: #0ea5a4; --accent: #06b6d4; }
+    </style>
+</head>
+<body class="login-page">
+<div class="login-container">
+    <!-- Left side - Branding & Visual -->
+    <div class="login-visual">
+        <div class="login-visual-overlay"></div>
+        <div class="login-visual-content">
+            <div class="medical-icon-large">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1 class="login-brand-title">Clinique Perle du Nord</h1>
+            <p class="login-brand-subtitle">Espace Personnel Médical</p>
+            <div class="login-features">
+                <div class="feature-item">
+                    <i class="fas fa-users"></i>
+                    <span>Gestion des patients</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Planification des rendez-vous</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Dossiers médicaux</span>
+                </div>
+            </div>
+        </div>
+        <!-- Subtle medical pattern background -->
+        <div class="medical-pattern"></div>
+    </div>
+
+    <!-- Right side - Login Form -->
+    <div class="login-form-wrapper">
+        <div class="login-form-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h2 class="login-title">Accès Personnel</h2>
+                <p class="login-subtitle">Identifiez-vous pour accéder au système</p>
+            </div>
+
+            {% if form.errors or messages %}
+            <div class="login-alerts">
+                {% if form.errors %}
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Identifiant ou mot de passe incorrect. Vérifiez vos identifiants.</span>
+                    </div>
+                {% endif %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <i class="fas fa-info-circle"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" class="login-form" novalidate>
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="username" class="form-label">
+                        <i class="fas fa-user"></i>
+                        <span>Identifiant</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            class="form-input" 
+                            placeholder="Votre identifiant professionnel"
+                            required
+                            autocomplete="username"
+                            autofocus
+                        >
+                        <i class="fas fa-check-circle input-icon-success"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock"></i>
+                        <span>Mot de passe</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Votre mot de passe"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button 
+                            type="button" 
+                            id="toggle-password" 
+                            class="password-toggle"
+                            aria-label="Afficher/Masquer le mot de passe"
+                        >
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span class="checkbox-label">Rester connecté</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="login-button">
+                    <span>Accéder au système</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p class="login-help">
+                    <i class="fas fa-info-circle"></i>
+                    Accès réservé au personnel autorisé
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Login Page Styles */
+body.login-page {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0f9ff 100%);
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Left Visual Side */
+.login-visual {
+    flex: 1;
+    background: linear-gradient(135deg, #0ea5a4 0%, #06b6d4 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    overflow: hidden;
+}
+
+.login-visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08) 0%, transparent 50%);
+    opacity: 0.6;
+}
+
+.medical-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,0.03) 35px, rgba(255,255,255,0.03) 70px);
+    opacity: 0.4;
+}
+
+.login-visual-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: white;
+    max-width: 500px;
+}
+
+.medical-icon-large {
+    font-size: 5rem;
+    margin-bottom: 2rem;
+    animation: heartbeat 2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.2));
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    10%, 30% { transform: scale(1.1); }
+    20%, 40% { transform: scale(1.05); }
+}
+
+.login-brand-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    letter-spacing: -0.5px;
+}
+
+.login-brand-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 3rem;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+}
+
+.login-features {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 3rem;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.05rem;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateX(5px);
+}
+
+.feature-item i {
+    font-size: 1.5rem;
+    width: 40px;
+    text-align: center;
+}
+
+/* Right Form Side */
+.login-form-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: white;
+    position: relative;
+}
+
+.login-form-card {
+    width: 100%;
+    max-width: 450px;
+    background: white;
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: 
+        0 20px 60px rgba(0,0,0,0.08),
+        0 0 0 1px rgba(0,0,0,0.04);
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.login-logo {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 1.5rem;
+    background: linear-gradient(135deg, #0ea5a4, #06b6d4);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(14,165,164,0.3);
+    animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 10px 30px rgba(14,165,164,0.3); }
+    50% { box-shadow: 0 10px 40px rgba(14,165,164,0.5); }
+}
+
+.login-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.login-alerts {
+    margin-bottom: 1.5rem;
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+.alert-error {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.alert-info {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+}
+
+.alert i {
+    font-size: 1.1rem;
+}
+
+/* Form Styles */
+.login-form {
+    margin-top: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+}
+
+.form-label i {
+    color: #0ea5a4;
+    font-size: 1rem;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    padding-right: 3rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #f8fafc;
+    color: #0f172a;
+    box-sizing: border-box;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #0ea5a4;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(14,165,164,0.1);
+}
+
+.form-input:valid {
+    border-color: #10b981;
+}
+
+.input-icon-success {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #10b981;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.form-input:valid + .input-icon-success {
+    opacity: 1;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.3s ease;
+    z-index: 2;
+}
+
+.password-toggle:hover {
+    color: #0ea5a4;
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+}
+
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #0ea5a4;
+}
+
+.checkbox-label {
+    color: #64748b;
+    user-select: none;
+}
+
+.forgot-password {
+    color: #0ea5a4;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.forgot-password:hover {
+    color: #06b6d4;
+    text-decoration: underline;
+}
+
+.login-button {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #0ea5a4, #06b6d4);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(14,165,164,0.3);
+}
+
+.login-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(14,165,164,0.4);
+}
+
+.login-button:active {
+    transform: translateY(0);
+}
+
+.login-button i {
+    transition: transform 0.3s ease;
+}
+
+.login-button:hover i {
+    transform: translateX(3px);
+}
+
+.login-footer {
+    margin-top: 2rem;
+    text-align: center;
+    padding-top: 2rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.login-help {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.login-help i {
+    color: #0ea5a4;
+    margin-right: 0.5rem;
+}
+
+.login-help a {
+    color: #0ea5a4;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-help a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+    .login-container {
+        flex-direction: column;
+    }
+    
+    .login-visual {
+        min-height: 40vh;
+        padding: 2rem;
+    }
+    
+    .login-brand-title {
+        font-size: 2rem;
+    }
+    
+    .login-features {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+    
+    .feature-item {
+        flex: 1;
+        min-width: 150px;
+        font-size: 0.9rem;
+        padding: 0.75rem 1rem;
+    }
+    
+    .login-form-wrapper {
+        padding: 1.5rem;
+    }
+    
+    .login-form-card {
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .login-visual {
+        min-height: 30vh;
+    }
+    
+    .medical-icon-large {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .login-brand-title {
+        font-size: 1.75rem;
+    }
+    
+    .login-brand-subtitle {
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+    }
+    
+    .login-features {
+        display: none;
+    }
+    
+    .login-form-card {
+        padding: 1.5rem;
+        border-radius: 20px;
+    }
+    
+    .login-title {
+        font-size: 1.75rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password toggle
+    const toggleBtn = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = toggleBtn ? toggleBtn.querySelector('i') : null;
+    
+    if (toggleBtn && passwordInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        });
+    }
+    
+    // Form validation feedback
+    const inputs = document.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.value.trim() !== '') {
+                this.classList.add('has-value');
+            } else {
+                this.classList.remove('has-value');
+            }
+        });
+    });
+    
+    // Smooth form submission
+    const form = document.querySelector('.login-form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const button = this.querySelector('.login-button');
+            if (button) {
+                button.style.opacity = '0.8';
+                button.style.cursor = 'wait';
+            }
+        });
+    }
+});
+</script>
+
+<script src="{% static 'vendor/aos.js' %}"></script>
+<script>
+    if (typeof AOS !== 'undefined') {
+        AOS.init({ duration: 800, once: true });
+    }
+</script>
+</body>
+</html>

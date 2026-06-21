@@ -1,0 +1,109 @@
+/* Global scaling for larger UI elements */
+:root {
+  /* base font-size - increase to scale all rem-based sizes */
+  font-size: 18px; /* default browser is 16px, 18px gives noticeable increase */
+}
+
+body {
+  font-size: 1rem; /* ensures body text follows root */
+}
+
+/* Navbar and sidebar larger text/icons */
+.navbar .btn, .navbar a {
+  font-size: 1.05rem;
+}
+
+.sidebar, .w-80 {
+  /* ensure sidebar content uses larger font */
+  font-size: 1.05rem;
+}
+
+.menu li a {
+  font-size: 1.05rem;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.menu li a i, .btn i {
+  font-size: 1.25rem; /* larger icons */
+}
+
+/* Buttons larger */
+.btn, button {
+  padding: 0.7rem 1rem; /* increase click area */
+  font-size: 1rem;
+}
+
+/* Inputs and selects larger */
+.input, .select, .textarea {
+  font-size: 1rem;
+  padding: 0.6rem 0.75rem;
+}
+
+/* Cards and headings */
+.card, .card-body, .modal-box {
+  font-size: 1.02rem;
+}
+
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.75rem; }
+
+/* FullCalendar size adjustments */
+.fc .fc-toolbar, .fc .fc-toolbar * {
+  font-size: 1.05rem;
+}
+.fc .fc-daygrid-event, .fc .fc-event, .fc .fc-event .fc-event-title {
+  font-size: 0.95rem;
+}
+
+/* Notification toasts larger */
+.notif-toast { font-size: 1rem; padding: 14px 18px }
+
+/* Ensure footer/content spacing scales nicely */
+.container, .max-w-7xl { max-width: 1100px; }
+
+/* Small-screen adjustments: reduce a bit on narrow screens */
+@media (max-width: 640px) {
+  :root { font-size: 16px; }
+  .w-80 { width: 16rem; }
+}
+
+/* Brand logo styling */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 900;
+  font-size: 1.85rem; /* increased for larger brand text */
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 8px 24px rgba(0,0,0,0.10);
+  transition: transform .12s ease, filter .12s ease;
+}
+.brand-logo:hover { transform: translateY(-2px) scale(1.02); }
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px; /* slightly larger icon box */
+  height: 56px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+}
+.brand-icon .fa-heartbeat { font-size: 1.45rem; animation: beat 1.1s infinite ease-in-out; }
+
+@keyframes beat {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* Small-screen adjustments for brand */
+@media (max-width: 640px) {
+  .brand-logo { font-size: 1.2rem; }
+  .brand-icon { width: 44px; height: 44px; }
+}
